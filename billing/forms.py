@@ -15,7 +15,8 @@ class ClienteForm(forms.ModelForm):
         # Incluye todos los campos editables definidos actualmente en Cliente.
         fields = '__all__'
 
-    # UD4.4.c: Configura la presentación Bootstrap 5 del formulario de cliente.
+    # UD4.4.c y UD4.4.d: Crea el helper y aplica el layout de ClienteForm
+    # indicado en el Anexo I - Tabla 2.
     def __init__(self, *args, **kwargs):
         # ModelForm debe crear sus campos antes de organizar el layout.
         super().__init__(*args, **kwargs)
@@ -41,14 +42,15 @@ class ClienteForm(forms.ModelForm):
         )
 
 
-# UD4.3.b: Define y valida el formulario de alta y modificación de facturas.
+# UD4.3.a: Define el formulario reutilizado para crear y actualizar facturas.
 class FacturaForm(forms.ModelForm):
     class Meta:
         model = Factura
         # La factura expone todos sus campos editables en ambas vistas.
         fields = '__all__'
 
-    # UD4.4.c: Distribuye la factura según el grid indicado en el anexo.
+    # UD4.4.c y UD4.4.d: Crea el helper y aplica el layout de FacturaForm
+    # indicado en el Anexo I - Tabla 2.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -81,14 +83,15 @@ class FacturaForm(forms.ModelForm):
         return total
 
 
-# UD4.3.c: Define y valida el formulario de alta y modificación de cobros.
+# UD4.3.a: Define el formulario reutilizado para crear y actualizar cobros.
 class CobroForm(forms.ModelForm):
     class Meta:
         model = Cobro
         # Ambas vistas reciben todos los campos editables del cobro.
         fields = '__all__'
 
-    # UD4.4.c: Coloca la factura sola y reparte fecha e importe por igual.
+    # UD4.4.c y UD4.4.d: Crea el helper y aplica el layout de CobroForm
+    # indicado en el Anexo I - Tabla 2.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -103,7 +106,7 @@ class CobroForm(forms.ModelForm):
             ),
         )
 
-    # UD4.3.c: Impide guardar un importe igual o inferior a cero.
+    # UD4.3.b: Impide guardar un importe igual o inferior a cero.
     def clean_importe(self):
         # Django convierte previamente el texto introducido en Decimal.
         importe = self.cleaned_data['importe']

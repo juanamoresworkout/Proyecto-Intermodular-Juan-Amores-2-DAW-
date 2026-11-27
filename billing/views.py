@@ -7,38 +7,41 @@ from django.views.generic import (
 )
 from django.urls import reverse_lazy
 
+# UD5.3: Importa la protección reutilizable junto con los mixins de CRUD.
 from common.mixins import (
     CreateUpdateContextMixin,
     CreateUpdateSuccessMixin,
     DeleteContextMixin,
+    LoginRequiredViewMixin,
     OrderingMixin,
     ProtectedDeleteMixin,
 )
 
-# UD4.3: Los ModelForm centralizan campos y validaciones de ambas acciones.
+# UD4.3.a: Los ModelForm centralizan los campos de creación y actualización.
 from .forms import ClienteForm, CobroForm, FacturaForm
 from .mixins import CobroMixin
 from .models import Cliente, Factura, Cobro
 
-# UD4.2: Los mixins se sitúan a la izquierda de la vista genérica para
-# ejecutar primero la ordenación, la validación o la protección compartida.
-# En Create/Update, fields limita los datos editables y los atributos de texto
-# alimentan la plantilla común; en Delete, success_url vuelve a cada listado.
+# UD4.2.a: Las vistas reutilizan los ModelForm y los mixins antes de la CBV
+# para aplicar primero el contexto, la validación o la protección compartida.
+# UD5.3: LoginRequiredViewMixin aparece primero en las quince vistas para que
+# login_required compruebe la sesión antes de leer o modificar facturación.
 
 # UD3.7.a: Muestra el listado de clientes.
-class ClienteListView(OrderingMixin, ListView):
+class ClienteListView(LoginRequiredViewMixin, OrderingMixin, ListView):
     model = Cliente
     template_name = 'billing/cliente_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra los datos de un cliente concreto.
-class ClienteDetailView(DetailView):
+class ClienteDetailView(LoginRequiredViewMixin, DetailView):
     model = Cliente
     template_name = 'billing/cliente_detail.html'
 
 # UD4.2.a: Permite crear clientes mediante el formulario generado por Django.
 class ClienteCreateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -56,6 +59,7 @@ class ClienteCreateView(
 
 # UD4.2.a: Permite modificar los datos de un cliente existente.
 class ClienteUpdateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -72,7 +76,12 @@ class ClienteUpdateView(
 
 
 # UD4.2.a: Solicita confirmación antes de eliminar un cliente.
-class ClienteDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
+class ClienteDeleteView(
+    LoginRequiredViewMixin,
+    ProtectedDeleteMixin,
+    DeleteContextMixin,
+    DeleteView,
+):
     model = Cliente
     template_name = 'common/base_confirm_delete.html'
     titulo = 'Eliminar cliente'
@@ -82,19 +91,20 @@ class ClienteDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
     success_url = reverse_lazy('cliente_list')
 
 # UD3.7.a: Muestra el listado completo de facturas.
-class FacturaListView(OrderingMixin, ListView):
+class FacturaListView(LoginRequiredViewMixin, OrderingMixin, ListView):
     model = Factura
     template_name = 'billing/factura_list.html'
     paginate_by = 5
 
 # UD3.7.a: Muestra los datos de una factura concreta.
-class FacturaDetailView(DetailView):
+class FacturaDetailView(LoginRequiredViewMixin, DetailView):
     model = Factura
     template_name = 'billing/factura_detail.html'
 
 
 # UD4.2.a: Permite crear facturas mediante el formulario generado por Django.
 class FacturaCreateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -112,6 +122,7 @@ class FacturaCreateView(
 
 # UD4.2.a: Permite modificar los datos de una factura existente.
 class FacturaUpdateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -128,7 +139,12 @@ class FacturaUpdateView(
 
 
 # UD4.2.a: Solicita confirmación antes de eliminar una factura.
-class FacturaDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
+class FacturaDeleteView(
+    LoginRequiredViewMixin,
+    ProtectedDeleteMixin,
+    DeleteContextMixin,
+    DeleteView,
+):
     model = Factura
     template_name = 'common/base_confirm_delete.html'
     titulo = 'Eliminar factura'
@@ -139,20 +155,21 @@ class FacturaDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
 
 
 # UD3.7.a: Muestra el listado completo de cobros.
-class CobroListView(OrderingMixin, ListView):
+class CobroListView(LoginRequiredViewMixin, OrderingMixin, ListView):
     model = Cobro
     template_name = 'billing/cobro_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra los datos de un cobro concreto.
-class CobroDetailView(DetailView):
+class CobroDetailView(LoginRequiredViewMixin, DetailView):
     model = Cobro
     template_name = 'billing/cobro_detail.html'
 
 
 # UD4.2.a: Permite crear cobros mediante el formulario generado por Django.
 class CobroCreateView(
+    LoginRequiredViewMixin,
     CobroMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
@@ -171,6 +188,7 @@ class CobroCreateView(
 
 # UD4.2.a: Permite modificar los datos de un cobro existente.
 class CobroUpdateView(
+    LoginRequiredViewMixin,
     CobroMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
@@ -188,7 +206,12 @@ class CobroUpdateView(
 
 
 # UD4.2.a: Solicita confirmación antes de eliminar un cobro.
-class CobroDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
+class CobroDeleteView(
+    LoginRequiredViewMixin,
+    ProtectedDeleteMixin,
+    DeleteContextMixin,
+    DeleteView,
+):
     model = Cobro
     template_name = 'common/base_confirm_delete.html'
     titulo = 'Eliminar cobro'

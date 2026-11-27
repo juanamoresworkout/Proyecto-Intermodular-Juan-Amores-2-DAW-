@@ -39,6 +39,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    # UD5.4: Activa la segunda versión de autenticación mediante Allauth.
+    'allauth',
+    'allauth.account',
     # UD4.4.b: Activa Crispy Forms y sus plantillas para Bootstrap 5.
     'crispy_forms',
     'crispy_bootstrap5',
@@ -46,6 +49,8 @@ INSTALLED_APPS = [
     'common.apps.CommonConfig',
     'core.apps.CoreConfig',
     'billing.apps.BillingConfig',
+    # UD5.1.a: Registra la aplicación que gestionará el nuevo modelo de usuario.
+    'usuarios.apps.UsuariosConfig',
 ]
 
 MIDDLEWARE = [
@@ -54,6 +59,8 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    # UD5.4: Permite que Allauth gestione el estado de sus cuentas.
+    'allauth.account.middleware.AccountMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -148,3 +155,49 @@ MESSAGE_TAGS = {
 # UD4.4.b: Limita y selecciona Bootstrap 5 como paquete de renderizado.
 CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
 CRISPY_TEMPLATE_PACK = 'bootstrap5'
+
+# UD5.1.a: Indica que la autenticación utiliza el modelo de la app usuarios.
+# El formato app.Model permite a Django sustituir django.contrib.auth.User.
+AUTH_USER_MODEL = 'usuarios.MyUser'
+
+# UD5.2.b: La primera versión continúa disponible mediante la ruta login.
+# UD5.4: login_required utiliza ahora la segunda versión proporcionada por Allauth.
+LOGIN_URL = 'account_login'
+# LoginView utiliza este destino cuando no recibe un parámetro next.
+LOGIN_REDIRECT_URL = 'panel'
+# UD5.4: Allauth vuelve a su propia pantalla después de eliminar la sesión.
+LOGOUT_REDIRECT_URL = 'account_login'
+
+# UD5.4: Delega la autenticación por correo en el backend de Allauth.
+AUTHENTICATION_BACKENDS = [
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+
+# UD5.4: El modelo conserva username opcional, pero Allauth no lo utiliza.
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+# UD5.4: El único identificador admitido por Allauth es el correo.
+ACCOUNT_LOGIN_METHODS = {'email'}
+# UD5.4: Define los campos que se usarán cuando activemos el alta personalizada.
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+# UD5.4: Evita altas incompletas hasta implementar ClientePendiente.
+ACCOUNT_SIGNUP_ENABLED = False
+
+# UD5.5: Configura Gmail siguiendo la documentación oficial de Django y Google.
+# https://docs.djangoproject.com/en/5.2/topics/email/
+# https://support.google.com/accounts/answer/185833
+# Utiliza el backend SMTP para entregar los mensajes a un servidor de correo.
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Gmail recibe las peticiones de envío mediante este servidor.
+EMAIL_HOST = 'smtp.gmail.com'
+# El puerto 587 inicia una conexión SMTP protegida mediante TLS.
+EMAIL_PORT = 587
+# TLS cifra la comunicación entre Django y el servidor de Gmail.
+EMAIL_USE_TLS = True
+# Lee el correo remitente desde el entorno sin escribirlo en el código.
+EMAIL_HOST_USER = os.environ['EMAIL_HOST_USER']
+# Lee la contraseña de aplicación desde el entorno privado del contenedor.
+EMAIL_HOST_PASSWORD = os.environ['EMAIL_HOST_PASSWORD']
+# Define la dirección que verá la persona que recibe el mensaje.
+DEFAULT_FROM_EMAIL = os.environ['DEFAULT_FROM_EMAIL']
+# Evita que una conexión SMTP sin respuesta bloquee indefinidamente la petición.
+EMAIL_TIMEOUT = 10

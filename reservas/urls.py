@@ -22,6 +22,11 @@ from common.views import PanelView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # UD5.4: Publica login, logout y recuperación de contraseña de Allauth.
+    path('accounts/', include('allauth.urls')),
+    # UD5.2.b y UD5.2.c: Incorpora las rutas de login y logout.
+    # El prefijo vacío conserva las direcciones sencillas /login/ y /logout/.
+    path('', include('usuarios.urls')),
     path('', PanelView.as_view(),name='panel'),
     # UD3.7.b: Incorpora al proyecto las rutas de facturación y cobros.
     path('billing/', include('billing.urls')),

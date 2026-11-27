@@ -163,7 +163,8 @@ class HorarioSemanal(models.Model):
         if (
             not self.activo
             or not self.peluquero_id
-            # UD4.3.c: Comprueba la clave sin acceder a una relación vacía.
+            # UD4.3.c: Permite que HorarioSemanalForm informe de un día vacío
+            # sin intentar acceder antes a una relación que todavía no existe.
             # El lunes vale 0, por eso se compara expresamente con None.
             or self.dia_semana_id is None
             or not self.hora_inicio

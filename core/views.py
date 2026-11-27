@@ -7,10 +7,12 @@ from django.views.generic import (
 )
 from django.urls import reverse_lazy
 
+# UD5.3: Importa la protección reutilizable junto con los mixins de CRUD.
 from common.mixins import (
     CreateUpdateContextMixin,
     CreateUpdateSuccessMixin,
     DeleteContextMixin,
+    LoginRequiredViewMixin,
     OrderingMixin,
     ProtectedDeleteMixin,
 )
@@ -33,19 +35,25 @@ from .models import (
     Servicio,
 )
 
-# UD4.2: Todas las vistas nuevas reutilizan los mismos patrones: el mixin se
-# coloca antes de la CBV, fields expone solo datos editables, los valores
-# derivados de Reserva quedan fuera y cada borrado regresa a su propio listado.
+# UD4.2.a: Las vistas reutilizan sus ModelForm y colocan los mixins antes de
+# la CBV; Reserva deja sus cálculos derivados fuera del formulario y cada
+# borrado regresa al listado configurado en su success_url.
+# UD5.3: LoginRequiredViewMixin aparece primero en las treinta vistas para que
+# login_required compruebe la sesión antes de procesar datos de reservas.
 
 # UD3.7.a: Muestra todas las categorías de servicios.
-class CategoriaServicioListView(OrderingMixin, ListView):
+class CategoriaServicioListView(
+    LoginRequiredViewMixin,
+    OrderingMixin,
+    ListView,
+):
     model = CategoriaServicio
     template_name = 'core/categoria_servicio_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra una categoría de servicio mediante su PK.
-class CategoriaServicioDetailView(DetailView):
+class CategoriaServicioDetailView(LoginRequiredViewMixin, DetailView):
     model = CategoriaServicio
     template_name = 'core/categoria_servicio_detail.html'
     context_object_name = 'categoria_servicio'
@@ -53,6 +61,7 @@ class CategoriaServicioDetailView(DetailView):
 
 # UD4.2.a: Permite crear categorías mediante el formulario generado por Django.
 class CategoriaServicioCreateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -69,6 +78,7 @@ class CategoriaServicioCreateView(
 
 # UD4.2.a: Permite modificar una categoría existente.
 class CategoriaServicioUpdateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -85,6 +95,7 @@ class CategoriaServicioUpdateView(
 
 # UD4.2.a: Solicita confirmación antes de eliminar una categoría.
 class CategoriaServicioDeleteView(
+    LoginRequiredViewMixin,
     ProtectedDeleteMixin,
     DeleteContextMixin,
     DeleteView,
@@ -99,20 +110,21 @@ class CategoriaServicioDeleteView(
 
 
 # UD3.7.a: Muestra todos los servicios.
-class ServicioListView(OrderingMixin, ListView):
+class ServicioListView(LoginRequiredViewMixin, OrderingMixin, ListView):
     model = Servicio
     template_name = 'core/servicio_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra un servicio mediante su PK.
-class ServicioDetailView(DetailView):
+class ServicioDetailView(LoginRequiredViewMixin, DetailView):
     model = Servicio
     template_name = 'core/servicio_detail.html'
 
 
 # UD4.2.a: Permite crear servicios mediante el formulario generado por Django.
 class ServicioCreateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -129,6 +141,7 @@ class ServicioCreateView(
 
 # UD4.2.a: Permite modificar un servicio existente.
 class ServicioUpdateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -144,7 +157,12 @@ class ServicioUpdateView(
 
 
 # UD4.2.a: Solicita confirmación antes de eliminar un servicio.
-class ServicioDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
+class ServicioDeleteView(
+    LoginRequiredViewMixin,
+    ProtectedDeleteMixin,
+    DeleteContextMixin,
+    DeleteView,
+):
     model = Servicio
     template_name = 'common/base_confirm_delete.html'
     titulo = 'Eliminar servicio'
@@ -155,20 +173,21 @@ class ServicioDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
 
 
 # UD3.7.a: Muestra todos los peluqueros.
-class PeluqueroListView(OrderingMixin, ListView):
+class PeluqueroListView(LoginRequiredViewMixin, OrderingMixin, ListView):
     model = Peluquero
     template_name = 'core/peluquero_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra un peluquero mediante su PK.
-class PeluqueroDetailView(DetailView):
+class PeluqueroDetailView(LoginRequiredViewMixin, DetailView):
     model = Peluquero
     template_name = 'core/peluquero_detail.html'
 
 
 # UD4.2.a: Permite crear peluqueros mediante el formulario generado por Django.
 class PeluqueroCreateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -185,6 +204,7 @@ class PeluqueroCreateView(
 
 # UD4.2.a: Permite modificar los datos de un peluquero existente.
 class PeluqueroUpdateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -200,7 +220,12 @@ class PeluqueroUpdateView(
 
 
 # UD4.2.a: Solicita confirmación antes de eliminar un peluquero.
-class PeluqueroDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
+class PeluqueroDeleteView(
+    LoginRequiredViewMixin,
+    ProtectedDeleteMixin,
+    DeleteContextMixin,
+    DeleteView,
+):
     model = Peluquero
     template_name = 'common/base_confirm_delete.html'
     titulo = 'Eliminar peluquero'
@@ -211,14 +236,18 @@ class PeluqueroDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
 
 
 # UD3.7.a: Muestra todos los horarios semanales.
-class HorarioSemanalListView(OrderingMixin, ListView):
+class HorarioSemanalListView(
+    LoginRequiredViewMixin,
+    OrderingMixin,
+    ListView,
+):
     model = HorarioSemanal
     template_name = 'core/horario_semanal_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra un horario semanal mediante su PK.
-class HorarioSemanalDetailView(DetailView):
+class HorarioSemanalDetailView(LoginRequiredViewMixin, DetailView):
     model = HorarioSemanal
     template_name = 'core/horario_semanal_detail.html'
     context_object_name = 'horario_semanal'
@@ -226,6 +255,7 @@ class HorarioSemanalDetailView(DetailView):
 
 # UD4.2.a: Permite crear horarios semanales mediante el formulario de Django.
 class HorarioSemanalCreateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -242,6 +272,7 @@ class HorarioSemanalCreateView(
 
 # UD4.2.a: Permite modificar un horario semanal existente.
 class HorarioSemanalUpdateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -258,6 +289,7 @@ class HorarioSemanalUpdateView(
 
 # UD4.2.a: Solicita confirmación antes de eliminar un horario semanal.
 class HorarioSemanalDeleteView(
+    LoginRequiredViewMixin,
     ProtectedDeleteMixin,
     DeleteContextMixin,
     DeleteView,
@@ -272,14 +304,18 @@ class HorarioSemanalDeleteView(
 
 
 # UD3.7.a: Muestra todas las excepciones de horario.
-class ExcepcionHorarioListView(OrderingMixin, ListView):
+class ExcepcionHorarioListView(
+    LoginRequiredViewMixin,
+    OrderingMixin,
+    ListView,
+):
     model = ExcepcionHorario
     template_name = 'core/excepcion_horario_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra una excepción de horario mediante su PK.
-class ExcepcionHorarioDetailView(DetailView):
+class ExcepcionHorarioDetailView(LoginRequiredViewMixin, DetailView):
     model = ExcepcionHorario
     template_name = 'core/excepcion_horario_detail.html'
     context_object_name = 'excepcion_horario'
@@ -287,6 +323,7 @@ class ExcepcionHorarioDetailView(DetailView):
 
 # UD4.2.a: Permite crear excepciones de horario con el formulario de Django.
 class ExcepcionHorarioCreateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     CreateView,
@@ -303,6 +340,7 @@ class ExcepcionHorarioCreateView(
 
 # UD4.2.a: Permite modificar una excepción de horario existente.
 class ExcepcionHorarioUpdateView(
+    LoginRequiredViewMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
     UpdateView,
@@ -319,6 +357,7 @@ class ExcepcionHorarioUpdateView(
 
 # UD4.2.a: Solicita confirmación antes de eliminar una excepción de horario.
 class ExcepcionHorarioDeleteView(
+    LoginRequiredViewMixin,
     ProtectedDeleteMixin,
     DeleteContextMixin,
     DeleteView,
@@ -333,20 +372,21 @@ class ExcepcionHorarioDeleteView(
 
 
 # UD3.7.a: Muestra todas las reservas.
-class ReservaListView(OrderingMixin, ListView):
+class ReservaListView(LoginRequiredViewMixin, OrderingMixin, ListView):
     model = Reserva
     template_name = 'core/reserva_list.html'
     paginate_by = 5
 
 
 # UD3.7.a: Muestra una reserva mediante su PK.
-class ReservaDetailView(DetailView):
+class ReservaDetailView(LoginRequiredViewMixin, DetailView):
     model = Reserva
     template_name = 'core/reserva_detail.html'
 
 
 # UD4.2.a: Crea reservas solicitando únicamente los datos elegidos por el usuario.
 class ReservaCreateView(
+    LoginRequiredViewMixin,
     ReservaMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
@@ -364,6 +404,7 @@ class ReservaCreateView(
 
 # UD4.2.a: Actualiza una reserva y vuelve a calcular sus valores derivados.
 class ReservaUpdateView(
+    LoginRequiredViewMixin,
     ReservaMixin,
     CreateUpdateSuccessMixin,
     CreateUpdateContextMixin,
@@ -380,7 +421,12 @@ class ReservaUpdateView(
 
 
 # UD4.2.a: Solicita confirmación antes de eliminar una reserva.
-class ReservaDeleteView(ProtectedDeleteMixin, DeleteContextMixin, DeleteView):
+class ReservaDeleteView(
+    LoginRequiredViewMixin,
+    ProtectedDeleteMixin,
+    DeleteContextMixin,
+    DeleteView,
+):
     model = Reserva
     template_name = 'common/base_confirm_delete.html'
     titulo = 'Eliminar reserva'

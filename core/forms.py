@@ -15,13 +15,13 @@ from .models import (
 )
 
 
-# UD4.3.d: Reutiliza todos los campos de categoría en crear y actualizar.
+# UD4.3.a: Define el formulario utilizado para crear y actualizar categorías.
 class CategoriaServicioForm(forms.ModelForm):
     class Meta:
         model = CategoriaServicio
         fields = '__all__'
 
-    # UD4.4.c: Muestra nombre y descripción en una única fila sencilla.
+    # UD4.4.c y UD4.4.e: Crea el helper y diseña el layout de categorías.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -34,13 +34,13 @@ class CategoriaServicioForm(forms.ModelForm):
         )
 
 
-# UD4.3.e: Define el formulario de servicios y valida su precio.
+# UD4.3.a: Define el formulario utilizado para crear y actualizar servicios.
 class ServicioForm(forms.ModelForm):
     class Meta:
         model = Servicio
         fields = '__all__'
 
-    # UD4.4.c: Agrupa identificación, descripción y datos comerciales.
+    # UD4.4.c y UD4.4.e: Crea el helper y diseña el layout de servicios.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -60,7 +60,7 @@ class ServicioForm(forms.ModelForm):
             ),
         )
 
-    # UD4.3.e: Un servicio ofrecido no puede tener precio nulo o negativo.
+    # UD4.3.c: Impide guardar un servicio con precio nulo o negativo.
     def clean_precio(self):
         precio = self.cleaned_data['precio']
 
@@ -72,13 +72,13 @@ class ServicioForm(forms.ModelForm):
         return precio
 
 
-# UD4.3.f: Reutiliza todos los campos de peluquero en ambas acciones.
+# UD4.3.a: Define el formulario utilizado para crear y actualizar peluqueros.
 class PeluqueroForm(forms.ModelForm):
     class Meta:
         model = Peluquero
         fields = '__all__'
 
-    # UD4.4.c: Separa identidad, contacto y servicios del peluquero.
+    # UD4.4.c y UD4.4.e: Crea el helper y diseña el layout de peluqueros.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -99,13 +99,13 @@ class PeluqueroForm(forms.ModelForm):
         )
 
 
-# UD4.3.g: Define el horario semanal y valida la coherencia de sus horas.
+# UD4.3.a: Define el formulario utilizado para crear y actualizar horarios.
 class HorarioSemanalForm(forms.ModelForm):
     class Meta:
         model = HorarioSemanal
         fields = '__all__'
 
-    # UD4.4.c: Organiza profesional, día, intervalo y estado del horario.
+    # UD4.4.c y UD4.4.e: Crea el helper y diseña el layout de horarios.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -122,7 +122,7 @@ class HorarioSemanalForm(forms.ModelForm):
             ),
         )
 
-    # UD4.3.g: La hora final siempre debe ser posterior a la inicial.
+    # UD4.3.c: Exige que la hora final sea posterior a la hora inicial.
     def clean(self):
         cleaned_data = super().clean()
         hora_inicio = cleaned_data.get('hora_inicio')
@@ -136,13 +136,13 @@ class HorarioSemanalForm(forms.ModelForm):
         return cleaned_data
 
 
-# UD4.3.h: Define las excepciones y evita fechas que ya han pasado.
+# UD4.3.a: Define el formulario para crear y actualizar excepciones de horario.
 class ExcepcionHorarioForm(forms.ModelForm):
     class Meta:
         model = ExcepcionHorario
         fields = '__all__'
 
-    # UD4.4.c: Separa fecha, horas y motivo de la excepción.
+    # UD4.4.c y UD4.4.e: Crea el helper y diseña el layout de excepciones.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()
@@ -162,7 +162,7 @@ class ExcepcionHorarioForm(forms.ModelForm):
             ),
         )
 
-    # UD4.3.h: Una excepción solo puede afectar al presente o al futuro.
+    # UD4.3.c: Impide crear excepciones en fechas pasadas.
     def clean_fecha(self):
         fecha = self.cleaned_data['fecha']
 
@@ -174,7 +174,7 @@ class ExcepcionHorarioForm(forms.ModelForm):
         return fecha
 
 
-# UD4.3.i: Recoge solo los datos elegidos manualmente para una reserva.
+# UD4.3.a: Define el formulario utilizado para crear y actualizar reservas.
 class ReservaForm(forms.ModelForm):
     class Meta:
         model = Reserva
@@ -188,7 +188,7 @@ class ReservaForm(forms.ModelForm):
             'estado',
         ]
 
-    # UD4.4.c: Organiza los datos elegibles sin mostrar cálculos derivados.
+    # UD4.4.c y UD4.4.e: Crea el helper y diseña el layout de reservas.
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.helper = FormHelper()

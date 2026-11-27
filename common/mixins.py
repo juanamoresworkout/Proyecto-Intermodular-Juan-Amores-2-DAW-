@@ -1,5 +1,7 @@
 # messages permite crear avisos que se muestran en la siguiente plantilla.
 from django.contrib import messages
+# login_required impide que un usuario anónimo acceda a vistas privadas.
+from django.contrib.auth.decorators import login_required
 # SuccessMessageMixin conserva el aviso hasta cargar la página de destino.
 from django.contrib.messages.views import SuccessMessageMixin
 # ProtectedError identifica exclusivamente un borrado bloqueado por PROTECT.
@@ -8,6 +10,19 @@ from django.db.models.deletion import ProtectedError
 from django.http import HttpResponseRedirect
 # reverse_lazy transforma el nombre de una ruta en su dirección final.
 from django.urls import reverse_lazy
+# method_decorator permite aplicar un decorador de función a una CBV.
+from django.utils.decorators import method_decorator
+
+
+# UD5.3: Reutiliza login_required en todas las vistas privadas basadas en clase.
+class LoginRequiredViewMixin:
+
+    # method_decorator adapta login_required al método de entrada de una CBV.
+    @method_decorator(login_required)
+    # dispatch recibe la petición antes de elegir get(), post(), etc.
+    def dispatch(self, request, *args, **kwargs):
+        # Si login_required permite continuar, entrega la petición a la vista.
+        return super().dispatch(request, *args, **kwargs)
 
 
 # UD4.2.d: Comparte con la plantilla los textos y la URL de borrado.

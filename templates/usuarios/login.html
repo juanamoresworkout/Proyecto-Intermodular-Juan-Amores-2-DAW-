@@ -1,0 +1,31 @@
+{# Reutiliza la cabecera, estilos y pie de la parte pública del proyecto. #}
+{% extends 'common/base_website.html' %}
+{# Carga la etiqueta crispy que representa MyAuthenticationForm. #}
+{% load crispy_forms_tags %}
+
+{# Sustituye únicamente el bloque central definido en la plantilla base. #}
+{% block content %}
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-4">Iniciar sesión</h1>
+
+                    <!-- UD5.2.b: Envía las credenciales al login protegido por CSRF. -->
+                    <!-- Crispy genera el único token CSRF; no se escribe otro aquí. -->
+                    <form method="post" novalidate>
+                        {# Representa username y password con el layout del formulario. #}
+                        {% crispy form %}
+                        <!-- submit envía el POST a la misma URL de login. -->
+                        <button type="submit" class="btn btn-primary w-100">
+                            Entrar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{# Cierra el contenido sustituido de la plantilla padre. #}
+{% endblock content %}

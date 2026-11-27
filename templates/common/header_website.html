@@ -2,11 +2,30 @@
   <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" aria-label="Toggle navigation">
     <span class="navbar-toggler-icon"></span>
   </button>
-  <a class="navbar-brand col-md-3 col-lg-2 px-3 ml-5" href="#">[El nombre de tu aplicación]</a>
+  <!-- UD5.2.b: El nombre de la aplicación enlaza con el panel principal. -->
+  <a class="navbar-brand col-md-3 col-lg-2 px-3 ml-5" href="{% url 'panel' %}">
+    Reservas de peluquería
+  </a>
 
   <div class="navbar-nav">
     <div class="nav-item text-nowrap">
-      <a class="nav-link px-3" href="#">Log in</a>
+      {# AuthenticationMiddleware aporta request.user a todas las plantillas. #}
+      {% if request.user.is_authenticated %}
+        {# Una sesión válida muestra el identificador principal del usuario. #}
+        <span class="navbar-text px-3">{{ request.user.email }}</span>
+        <!-- UD5.4: La segunda versión cierra la sesión mediante Django Allauth. -->
+        <form method="post" action="{% url 'account_logout' %}" class="d-inline">
+          {# Este formulario no usa Crispy y necesita escribir su token CSRF. #}
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link nav-link d-inline px-3">
+            Cerrar sesión
+          </button>
+        </form>
+      {% else %}
+        {# Un usuario anónimo solo recibe el enlace a la pantalla de acceso. #}
+        <!-- UD5.4: La cabecera utiliza la plantilla de login incluida en Allauth. -->
+        <a class="nav-link px-3" href="{% url 'account_login' %}">Iniciar sesión</a>
+      {% endif %}
     </div>
   </div>
 </header>
